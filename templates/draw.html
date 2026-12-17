@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Нарисуйте цифру</h1>
+  <p class="intro">Напишите одну цифру от 0 до 9 мышью или пальцем.</p>
+  <div class="draw-grid">
+    <section class="panel sketch" aria-label="Холст">
+      <canvas id="canvas" width="280" height="280" aria-label="Холст для рисования цифры"></canvas>
+      <div class="actions">
+        <button id="recognize" disabled>Распознать</button>
+        <button id="clear" class="secondary" disabled>Очистить</button>
+      </div>
+      <p id="drawing-error" class="error" role="alert" hidden></p>
+      <noscript><p class="error">Для рисования включите JavaScript.</p></noscript>
+    </section>
+    <section class="panel answer" aria-labelledby="answer-title" aria-live="polite">
+      <h2 id="answer-title">Ответ модели</h2>
+      <p id="waiting">Результат появится после распознавания.</p>
+      <div id="result" hidden>
+        <div class="result-row">
+          <output id="digit" aria-label="Распознанная цифра"></output>
+          <div class="sample">
+            <canvas id="preview" width="8" height="8" aria-label="Изображение, полученное моделью"></canvas>
+            <span>Вход 8 × 8</span>
+          </div>
+        </div>
+        <a id="review-link" href="{{ url_for('history') }}">Проверить ответ в истории →</a>
+      </div>
+      <p class="benchmark">Точность на тестовой выборке <strong>{{ '%.1f' | format(accuracy * 100) }}%</strong></p>
+    </section>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='draw.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,5 @@
+-r requirements.txt
+Flask==3.1.2
+Pillow==12.1.0
+psycopg[binary]==3.3.2
+waitress==3.0.2

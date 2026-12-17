@@ -5,11 +5,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from sklearn.datasets import load_digits
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from model import train_model
 
 
 DATABASE_PATH = Path(__file__).resolve().with_name("digits.db")
@@ -23,18 +19,6 @@ CREATE TABLE IF NOT EXISTS predictions (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 )
 """
-
-
-def train_model():
-    features, digits = load_digits(return_X_y=True)
-    x_train, x_test, y_train, y_test = train_test_split(
-        features, digits, test_size=0.2, random_state=42, stratify=digits
-    )
-    model = make_pipeline(
-        StandardScaler(), LogisticRegression(solver="saga", max_iter=1000, random_state=42)
-    )
-    model.fit(x_train, y_train)
-    return model, x_test, y_test
 
 
 def save_prediction(sample_index, actual_digit, predicted_digit):
