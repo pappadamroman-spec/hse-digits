@@ -1,0 +1,2 @@
+scikit-learn==1.6.1
+numpy==1.26.4; sys_platform == "darwin" and platform_machine == "arm64" and python_version == "3.9"
