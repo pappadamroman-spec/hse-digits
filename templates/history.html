@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}История распознаваний{% endblock %}
+{% block content %}
+  <h1>История распознаваний</h1>
+  <section class="metrics" aria-label="Статистика распознаваний">
+    <div class="metric"><span>Всего попыток</span><strong>{{ total }}</strong></div>
+    <div class="metric"><span>Проверено</span><strong>{{ reviewed }}</strong></div>
+    <div class="metric">
+      <span>Верных среди проверенных</span>
+      <strong>{% if reviewed %}{{ '%.0f' | format(100 * correct / reviewed) }}%{% else %}—{% endif %}</strong>
+    </div>
+  </section>
+  <section class="panel errors" aria-labelledby="errors-title">
+    <h2 id="errors-title">Ошибки модели</h2>
+    {% if errors %}
+      <ul class="error-list">
+      {% for error in errors %}
+        <li title="Правильная цифра → ответ модели">
+          {{ error.actual_digit }} → {{ error.predicted_digit }} <small>×{{ error.quantity }}</small>
+        </li>
+      {% endfor %}
+      </ul>
+      <p class="hint">Слева правильная цифра, справа — ответ модели.</p>
+    {% elif reviewed %}
+      <p class="hint">Во всех проверенных попытках модель ответила верно.</p>
+    {% else %}
+      <p class="hint">Ошибки можно посчитать после проверки ответов.</p>
+    {% endif %}
+  </section>
+  <section aria-labelledby="attempts-title">
+    <h2 id="attempts-title" class="attempts-title">Попытки</h2>
+    {% for attempt in attempts %}
+      <article id="attempt-{{ attempt.id }}" class="attempt">
+        <div class="pixels" aria-label="Вход модели 8 на 8" role="img">
+          {% for value in attempt.pixels %}<i style="opacity: {{ value / 16 }}"></i>{% endfor %}
+        </div>
+        <div class="attempt-info">
+          <strong>Ответ модели: {{ attempt.predicted_digit }}</strong>
+          <small>{{ attempt.created_at.strftime('%d.%m.%Y %H:%M') }} UTC · {{ attempt.model_version }}</small>
+        </div>
+        <form action="{{ url_for('feedback', prediction_id=attempt.id) }}" method="post">
+          <input type="hidden" name="page" value="{{ page }}">
+          <label for="digit-{{ attempt.id }}">Правильная цифра</label>
+          <div class="review-controls">
+            <select id="digit-{{ attempt.id }}" name="actual_digit" required>
+              <option value=""{% if attempt.actual_digit is none %} selected{% endif %}>—</option>
+              {% for digit in range(10) %}
+                <option value="{{ digit }}"{% if digit == attempt.actual_digit %} selected{% endif %}>{{ digit }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="secondary">Сохранить</button>
+          </div>
+        </form>
+      </article>
+    {% else %}
+      <p>Пока нет попыток. <a href="{{ url_for('draw') }}">Нарисовать цифру</a></p>
+    {% endfor %}
+    {% if pages > 1 %}
+      <nav class="pagination" aria-label="Страницы истории">
+        {% if page > 1 %}<a href="{{ url_for('history', page=page-1) }}">← Назад</a>{% endif %}
+        <span>{{ page }} из {{ pages }}</span>
+        {% if page < pages %}<a href="{{ url_for('history', page=page+1) }}">Далее →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}
